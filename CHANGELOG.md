@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-03
+
+### Changed
+- Redesigned the **Android Application (`android/`)** using **Concept #03 (Thumb-First AMOLED Cockpit)** powered by **Compose Unstyled (`com.composables:core`)** and Material 3:
+  - Moved search input, mode selector (`TV Series`, `Movies`, `General`), and filter sheet trigger into an IME-aware bottom thumb cockpit, reclaiming vertical feed space by replacing ~300dp of stacked top filters with a slim top context strip.
+  - Added 1-tap `⚡` instant magnet launch alongside a dedicated multi-select toggle on every release card, backed by a morphing bottom selection strip (no stacked double bottom bars).
+  - Replaced stacked filter rows with an interactive Compose Unstyled `FilterCockpitSheet` modal bottom sheet, upgraded `FileInspectorBottomSheet` with sticky `Copy Magnet` / `Open in Client` actions, and rebuilt `MultiMagnetHandoffDialog` using `com.composables.core.Dialog`.
+  - Switched theme defaults to true `#000000` AMOLED + `#00E599` Mint Dark mode and `#FAFAFA` + `#047857` Crisp Light mode, added bottom-weighted cold-start quick-launch cards for bookmarks & recent searches, bottom-aligned `LibraryScreen` tabs, and 1-tap Orbot SOCKS5 setup inside grouped `SettingsScreen` cards.
+
 ## [0.4.1] - 2026-11-27
 
 ### Added

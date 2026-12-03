@@ -1,8 +1,7 @@
 package com.ysn4irix.tpb.ui.common
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,15 +12,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,9 +30,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.composables.core.Dialog
+import com.composables.core.DialogPanel
+import com.composables.core.DialogProperties
+import com.composables.core.Scrim
+import com.composables.core.rememberDialogState
 import com.ysn4irix.tpb.domain.model.Torrent
 
 @Composable
@@ -46,83 +51,70 @@ fun SelectionActionBar(
     onClearSelection: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AnimatedVisibility(
-        visible = selectedCount > 0,
-        enter = slideInVertically(initialOffsetY = { it }),
-        exit = slideOutVertically(targetOffsetY = { it }),
-        modifier = modifier,
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 4.dp,
+        IconButton(
+            onClick = onClearSelection,
+            modifier = Modifier.size(48.dp),
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    IconButton(
-                        onClick = onClearSelection,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Clear,
-                            contentDescription = "Clear selected releases",
-                        )
-                    }
-                    Text(
-                        text = "$selectedCount selected",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    FilledTonalButton(
-                        onClick = onCopyAll,
-                        contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.ContentCopy,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Copy")
-                    }
-                    FilledTonalButton(
-                        onClick = onOpenInClient,
-                        contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Open")
-                    }
-                    Button(
-                        onClick = onExportTxt,
-                        contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Download,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(".txt")
-                    }
-                }
-            }
+            Icon(
+                imageVector = Icons.Outlined.Clear,
+                contentDescription = "Clear selected releases",
+            )
+        }
+        Text(
+            text = "$selectedCount picked",
+            style = MaterialTheme.typography.labelLarge.merge(
+                TextStyle(fontFeatureSettings = "tnum"),
+            ),
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        FilledTonalButton(
+            onClick = onCopyAll,
+            contentPadding = PaddingValues(horizontal = 10.dp),
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.ContentCopy,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text("Copy", maxLines = 1)
+        }
+        OutlinedButton(
+            onClick = onExportTxt,
+            contentPadding = PaddingValues(horizontal = 10.dp),
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Download,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(".txt", maxLines = 1)
+        }
+        Button(
+            onClick = onOpenInClient,
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Bolt,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text("Open", fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
 }
@@ -136,87 +128,120 @@ fun MultiMagnetHandoffDialog(
     onSendStep: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                if (currentStepIndex == null) {
-                    "Send ${torrents.size} Magnet Links"
-                } else {
-                    "Opening Magnet ${currentStepIndex + 1} of ${torrents.size}"
-                },
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (currentStepIndex == null) {
+    val dialogState = rememberDialogState(initiallyVisible = true)
+
+    Dialog(
+        state = dialogState,
+        properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = true),
+        onDismiss = onDismiss,
+    ) {
+        Scrim(scrimColor = Color.Black.copy(alpha = 0.72f))
+        DialogPanel(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Transparent),
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Text(
-                        text = "Android switches immediately to your torrent client on the first magnet link, which can drop additional batch links.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = if (currentStepIndex == null) {
+                            "Send ${torrents.size} Magnet Links"
+                        } else {
+                            "Opening Magnet ${currentStepIndex + 1} of ${torrents.size}"
+                        },
+                        style = MaterialTheme.typography.titleLarge,
                     )
-                    Text(
-                        text = "Recommended: copy all links to your clipboard or export a .txt file for batch import.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    val active = torrents.getOrNull(currentStepIndex)
-                    if (active != null) {
+
+                    if (currentStepIndex == null) {
                         Text(
-                            text = active.name,
+                            text = "Android switches immediately to your torrent client on the first magnet link, which can drop additional batch links.",
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = "${active.quality} · ${active.humanSize} · ${active.seeders} seeds",
+                            text = "Recommended: copy all links to your clipboard or export a .txt file for batch import.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    } else {
+                        val active = torrents.getOrNull(currentStepIndex)
+                        if (active != null) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = active.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                    Text(
+                                        text = "${active.quality} · ${active.humanSize} · ${active.seeders} seeds",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (currentStepIndex == null) {
+                            OutlinedButton(
+                                onClick = { onSendStep(0) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("1-by-1")
+                            }
+                            FilledTonalButton(
+                                onClick = onExportTxt,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Export .txt")
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            Button(
+                                onClick = onCopyAll,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Copy All")
+                            }
+                        } else {
+                            TextButton(
+                                onClick = onDismiss,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Done")
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                            Button(
+                                onClick = { onSendStep(currentStepIndex) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Send ${currentStepIndex + 1}/${torrents.size}")
+                            }
+                        }
                     }
                 }
             }
-        },
-        confirmButton = {
-            if (currentStepIndex == null) {
-                Button(
-                    onClick = onCopyAll,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text("Copy All")
-                }
-            } else {
-                Button(
-                    onClick = { onSendStep(currentStepIndex) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text("Send ${currentStepIndex + 1}/${torrents.size}")
-                }
-            }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (currentStepIndex == null) {
-                    OutlinedButton(
-                        onClick = { onSendStep(0) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("1-by-1")
-                    }
-                    FilledTonalButton(
-                        onClick = onExportTxt,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("Export .txt")
-                    }
-                } else {
-                    TextButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("Done")
-                    }
-                }
-            }
-        },
-    )
+        }
+    }
 }

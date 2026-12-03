@@ -9,7 +9,7 @@ val resolvedVersionName = System.getenv("TPB_ANDROID_VERSION_NAME")
     ?.trim()
     ?.removePrefix("v")
     ?.takeIf { it.isNotEmpty() }
-    ?: "0.4.1"
+    ?: "0.5.0"
 
 val resolvedVersionCode = System.getenv("ANDROID_VERSION_CODE")
     ?.trim()
@@ -135,6 +135,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons)
+    implementation(libs.composables.core)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

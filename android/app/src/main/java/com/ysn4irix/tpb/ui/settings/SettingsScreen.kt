@@ -1,5 +1,6 @@
 package com.ysn4irix.tpb.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,13 +13,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,99 +63,128 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom),
     ) {
         Text(
             text = "Network & Appearance",
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "OLED Dark Theme",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = "Use battery-friendly obsidian slate dark surfaces",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(
-                checked = darkTheme,
-                onCheckedChange = { darkTheme = it },
-            )
-        }
-
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = "Default Preferred Quality",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(DEFAULT_QUALITIES, key = { it }) { quality ->
-                    FilterChip(
-                        selected = defaultQuality == quality,
-                        onClick = { defaultQuality = quality },
-                        label = { Text(quality) },
-                        modifier = Modifier.heightIn(min = 40.dp),
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "AMOLED Dark Theme",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "Pure #000000 black surfaces with electric mint highlights",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = darkTheme,
+                        onCheckedChange = { darkTheme = it },
                     )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                Text(
+                    text = "Default Preferred Quality",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(DEFAULT_QUALITIES, key = { it }) { quality ->
+                        FilterChip(
+                            selected = defaultQuality == quality,
+                            onClick = { defaultQuality = quality },
+                            label = { Text(quality) },
+                            modifier = Modifier.heightIn(min = 40.dp),
+                        )
+                    }
                 }
             }
         }
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-        OutlinedTextField(
-            value = apiUrl,
-            onValueChange = {
-                apiUrl = it
-                validationError = null
-            },
-            label = { Text("Apibay API Mirror URL") },
-            placeholder = { Text("https://apibay.org") },
-            singleLine = true,
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth(),
-        )
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedTextField(
+                    value = apiUrl,
+                    onValueChange = {
+                        apiUrl = it
+                        validationError = null
+                    },
+                    label = { Text("Apibay API Mirror URL") },
+                    placeholder = { Text("https://apibay.org") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-        if (NetworkValidator.isCleartextHttp(apiUrl)) {
-            Text(
-                text = "Warning: Plain HTTP mirror selected. HTTPS is recommended on public networks.",
-                style = MaterialTheme.typography.bodySmall,
-                color = semantics.seedModerate,
-            )
-        }
+                if (NetworkValidator.isCleartextHttp(apiUrl)) {
+                    Text(
+                        text = "Warning: Plain HTTP mirror selected. HTTPS is recommended on public networks.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = semantics.seedModerate,
+                    )
+                }
 
-        OutlinedTextField(
-            value = proxyUrl,
-            onValueChange = {
-                proxyUrl = it
-                validationError = null
-            },
-            label = { Text("Optional Proxy (HTTP / SOCKS5)") },
-            placeholder = { Text("socks5://127.0.0.1:9050 (Orbot)") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
+                OutlinedTextField(
+                    value = proxyUrl,
+                    onValueChange = {
+                        proxyUrl = it
+                        validationError = null
+                    },
+                    label = { Text("Optional Proxy (HTTP / SOCKS5)") },
+                    placeholder = { Text("socks5://127.0.0.1:9050 (Orbot)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
-        val err = validationError
-        if (err != null) {
-            Text(
-                text = err,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+                FilledTonalButton(
+                    onClick = {
+                        proxyUrl = "socks5://127.0.0.1:9050"
+                        validationError = null
+                    },
+                    modifier = Modifier.heightIn(min = 44.dp),
+                ) {
+                    Text("Use Orbot SOCKS5 (127.0.0.1:9050)")
+                }
+
+                val err = validationError
+                if (err != null) {
+                    Text(
+                        text = err,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
         }
 
         Button(
@@ -172,10 +205,8 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) {
-            Text("Save Settings")
+            Text("Save Settings", fontWeight = FontWeight.Bold)
         }
-
-        Spacer(modifier = Modifier.height(4.dp))
 
         OutlinedButton(
             onClick = {
@@ -188,5 +219,7 @@ fun SettingsScreen(
         ) {
             Text("Clear Search Cache")
         }
+
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }
